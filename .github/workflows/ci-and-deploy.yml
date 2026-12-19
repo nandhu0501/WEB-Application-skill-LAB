@@ -1,0 +1,64 @@
+name: CI & Deploy GitHub Pages
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  test-and-verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run unit tests
+        run: python3 -m unittest discover -s tests -v
+
+      - name: Verify SQLite schema, seed, CRUD, and reports
+        run: |
+          command -v sqlite3 >/dev/null || (sudo apt-get update && sudo apt-get install -y sqlite3)
+          python3 tracker.py --init --seed --summary
+          python3 tracker.py --report monthly
+          python3 tracker.py --report pending
+          sqlite3 -header -column freelance_tracker.db < crud_examples.sql
+          sqlite3 -header -column freelance_tracker.db < reports.sql
+
+  deploy-pages:
+    if: github.event_name != 'pull_request'
+    needs: test-and-verify
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload static site artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: "docs"
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

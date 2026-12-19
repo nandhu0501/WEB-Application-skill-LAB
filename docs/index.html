@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Freelance Earnings Tracker</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-icon">$</div>
+        <div class="brand-text">
+          <h1>Freelance Tracker</h1>
+          <span>SQLite Schema · Live Demo</span>
+        </div>
+      </div>
+
+      <nav class="nav" id="sidebarNav">
+        <button class="nav-btn active" data-view="dashboard">
+          Overview &amp; Reports
+        </button>
+        <button class="nav-btn" data-view="gigs">
+          Freelance Gigs
+          <span class="nav-badge" id="badgeGigs">0</span>
+        </button>
+        <button class="nav-btn" data-view="clients">
+          Clients
+          <span class="nav-badge" id="badgeClients">0</span>
+        </button>
+        <button class="nav-btn" data-view="invoices">
+          Invoices
+          <span class="nav-badge danger" id="badgeOverdue" title="Overdue invoices">0</span>
+        </button>
+        <button class="nav-btn" data-view="payments">
+          Payments
+          <span class="nav-badge" id="badgePayments">0</span>
+        </button>
+        <button class="nav-btn" data-view="search">
+          Search Records
+        </button>
+        <button class="nav-btn" data-view="sql">
+          SQL Reference
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="btn btn-dark btn-sm" id="btnExportCsv">Export Monthly CSV</button>
+        <button class="btn btn-dark btn-sm" id="btnResetData">Reset Sample Data</button>
+        <small>Changes persist locally in your browser. Mirrors the SQLite backend.</small>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="topbar-title">
+          <h2 id="viewHeading">Overview &amp; Reports</h2>
+          <p id="viewSubtitle">Total earnings, monthly income reports, and overdue payment tracking</p>
+        </div>
+        <div class="topbar-actions">
+          <div class="search-input-wrap">
+            <input type="search" id="globalSearch" class="search-input" placeholder="Search clients, gigs, invoices..." />
+          </div>
+          <button class="btn btn-primary" id="btnQuickAdd">+ New Gig</button>
+        </div>
+      </header>
+
+      <!-- DASHBOARD & REPORTS VIEW -->
+      <section class="view active" id="view-dashboard">
+        <div class="kpi-grid" id="kpiGrid"></div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3>Monthly Income Chart (Payments Received)</h3>
+            <div class="filter-bar">
+              <select id="reportYearFilter" class="select-sm">
+                <option value="">All Years</option>
+              </select>
+              <button class="btn btn-secondary btn-sm" id="btnExportCsvTop">Download CSV</button>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="chart-container" id="monthlyChart"></div>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div class="card">
+            <div class="card-header">
+              <h3>Monthly Earnings Report</h3>
+              <span class="badge badge-paid">SUM / COUNT / AVG</span>
+            </div>
+            <div class="table-wrap" id="monthlyReportTable"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>Pending &amp; Overdue Payments</h3>
+              <span class="badge badge-overdue" id="overdueTotalBadge">$0.00 overdue</span>
+            </div>
+            <div class="table-wrap" id="pendingReportTable"></div>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div class="card">
+            <div class="card-header">
+              <h3>Earnings by Client</h3>
+            </div>
+            <div class="table-wrap" id="clientReportTable"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>Earnings by Gig Category</h3>
+            </div>
+            <div class="table-wrap" id="categoryReportTable"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- GIGS VIEW -->
+      <section class="view" id="view-gigs">
+        <div class="card">
+          <div class="card-header">
+            <h3>Freelance Gigs</h3>
+            <div class="filter-bar">
+              <select id="gigStatusFilter" class="select-sm">
+                <option value="">All Statuses</option>
+                <option value="Active">Active</option>
+                <option value="Completed">Completed</option>
+                <option value="Cancelled">Cancelled</option>
+              </select>
+              <button class="btn btn-primary btn-sm" id="btnAddGig">+ Add Gig</button>
+            </div>
+          </div>
+          <div class="table-wrap" id="gigsTable"></div>
+        </div>
+      </section>
+
+      <!-- CLIENTS VIEW -->
+      <section class="view" id="view-clients">
+        <div class="card">
+          <div class="card-header">
+            <h3>Clients</h3>
+            <button class="btn btn-primary btn-sm" id="btnAddClient">+ Add Client</button>
+          </div>
+          <div class="table-wrap" id="clientsTable"></div>
+        </div>
+      </section>
+
+      <!-- INVOICES VIEW -->
+      <section class="view" id="view-invoices">
+        <div class="card">
+          <div class="card-header">
+            <h3>Invoices</h3>
+            <div class="filter-bar">
+              <select id="invoiceStatusFilter" class="select-sm">
+                <option value="">All Statuses</option>
+                <option value="Paid">Paid</option>
+                <option value="Partially Paid">Partially Paid</option>
+                <option value="Pending">Pending</option>
+                <option value="Overdue">Overdue</option>
+              </select>
+              <button class="btn btn-primary btn-sm" id="btnAddInvoice">+ Create Invoice</button>
+            </div>
+          </div>
+          <div class="table-wrap" id="invoicesTable"></div>
+        </div>
+      </section>
+
+      <!-- PAYMENTS VIEW -->
+      <section class="view" id="view-payments">
+        <div class="card">
+          <div class="card-header">
+            <h3>Payments Received</h3>
+            <div class="filter-bar">
+              <select id="paymentMethodFilter" class="select-sm">
+                <option value="">All Methods</option>
+                <option value="Bank Transfer">Bank Transfer</option>
+                <option value="Credit Card">Credit Card</option>
+                <option value="PayPal">PayPal</option>
+                <option value="UPI">UPI</option>
+                <option value="Check">Check</option>
+                <option value="Cash">Cash</option>
+                <option value="Other">Other</option>
+              </select>
+              <button class="btn btn-primary btn-sm" id="btnAddPayment">+ Record Payment</button>
+            </div>
+          </div>
+          <div class="table-wrap" id="paymentsTable"></div>
+        </div>
+      </section>
+
+      <!-- SEARCH VIEW -->
+      <section class="view" id="view-search">
+        <div class="card">
+          <div class="card-header">
+            <h3>Search Freelance Records</h3>
+            <input type="search" id="searchViewInput" class="search-input" placeholder="Try: Design, Vertex, INV-2026-007, UPI..." />
+          </div>
+          <div class="card-body" id="searchResultsContainer">
+            <div class="empty-state">Enter a keyword above to search across Clients, Gigs, Invoices, and Payments.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SQL REFERENCE VIEW -->
+      <section class="view" id="view-sql">
+        <div class="card">
+          <div class="card-header">
+            <h3>Relational Schema (SQLite DDL)</h3>
+            <span class="badge badge-pending">INTEGER · TEXT · REAL · DATE</span>
+          </div>
+          <div class="card-body">
+            <pre class="sql-block">PRAGMA foreign_keys = ON;
+
+CREATE TABLE Clients (
+    client_id    INTEGER PRIMARY KEY AUTOINCREMENT,
+    name         TEXT    NOT NULL,
+    company      TEXT,
+    email        TEXT    NOT NULL UNIQUE,
+    phone        TEXT,
+    address      TEXT,
+    created_date DATE    NOT NULL DEFAULT (DATE('now'))
+);
+
+CREATE TABLE Gigs (
+    gig_id       INTEGER PRIMARY KEY AUTOINCREMENT,
+    client_id    INTEGER NOT NULL,
+    title        TEXT    NOT NULL,
+    category     TEXT    NOT NULL,
+    description  TEXT,
+    agreed_rate  REAL    NOT NULL CHECK (agreed_rate >= 0),
+    status       TEXT    NOT NULL DEFAULT 'Active' CHECK (status IN ('Active','Completed','Cancelled')),
+    start_date   DATE    NOT NULL,
+    end_date     DATE,
+    FOREIGN KEY (client_id) REFERENCES Clients(client_id) ON DELETE RESTRICT
+);
+
+CREATE TABLE Invoices (
+    invoice_id     INTEGER PRIMARY KEY AUTOINCREMENT,
+    gig_id         INTEGER NOT NULL,
+    invoice_number TEXT    NOT NULL UNIQUE,
+    issue_date     DATE    NOT NULL,
+    due_date       DATE    NOT NULL,
+    amount         REAL    NOT NULL CHECK (amount > 0),
+    status         TEXT    NOT NULL DEFAULT 'Pending',
+    notes          TEXT,
+    FOREIGN KEY (gig_id) REFERENCES Gigs(gig_id) ON DELETE RESTRICT
+);
+
+CREATE TABLE Payments (
+    payment_id     INTEGER PRIMARY KEY AUTOINCREMENT,
+    invoice_id     INTEGER NOT NULL,
+    payment_date   DATE    NOT NULL,
+    amount_paid    REAL    NOT NULL CHECK (amount_paid > 0),
+    payment_method TEXT    NOT NULL,
+    reference_code TEXT,
+    notes          TEXT,
+    FOREIGN KEY (invoice_id) REFERENCES Invoices(invoice_id) ON DELETE CASCADE
+);</pre>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3>Monthly Earnings &amp; Pending Payments Queries</h3>
+            <span class="badge badge-paid">WHERE · ORDER BY · GROUP BY · JOIN · SUM · COUNT · AVG</span>
+          </div>
+          <div class="card-body">
+            <pre class="sql-block">-- Monthly Earnings Report
+SELECT
+    strftime('%Y-%m', p.payment_date) AS month,
+    COUNT(p.payment_id)               AS payment_count,
+    ROUND(SUM(p.amount_paid), 2)      AS monthly_earnings,
+    ROUND(AVG(p.amount_paid), 2)      AS avg_payment
+FROM Payments p
+GROUP BY strftime('%Y-%m', p.payment_date)
+ORDER BY month ASC;
+
+-- Pending & Overdue Payments Report
+SELECT
+    i.invoice_number, c.name AS client_name, g.title AS gig_title,
+    i.due_date, i.amount, COALESCE(p.total_paid, 0) AS amount_paid,
+    ROUND(i.amount - COALESCE(p.total_paid, 0), 2) AS balance_due
+FROM Invoices i
+JOIN Gigs g    ON i.gig_id = g.gig_id
+JOIN Clients c ON g.client_id = c.client_id
+LEFT JOIN (
+    SELECT invoice_id, SUM(amount_paid) AS total_paid
+    FROM Payments GROUP BY invoice_id
+) p ON i.invoice_id = p.invoice_id
+WHERE (i.amount - COALESCE(p.total_paid, 0)) > 0.005
+ORDER BY i.due_date ASC;</pre>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL -->
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="modalTitle">Modal</h3>
+        <button class="modal-close" id="modalClose">&times;</button>
+      </div>
+      <form id="modalForm">
+        <div class="modal-body">
+          <div class="form-error" id="formError"></div>
+          <div class="form-grid" id="modalFields"></div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="modalCancel">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="modalSubmit">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
